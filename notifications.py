@@ -266,7 +266,7 @@ async def notify_edited(
     old = _escaped_clip(old_text or "—", MAX_EDIT_PART)
     new = _escaped_clip(new_text or "—", MAX_EDIT_PART)
     body = f"Было: <s>{old}</s>\nСтало: {new}"
-    text = _header("✏️ <b>Сообщение изменено</b>", row, cfg, target, edited_at or row["edited_at"]) + "\n\n" + body
+    text = _header("✏️ <b>Сообщение изменено</b>", row, cfg, target, edited_at or row["edited_at"], include_chat=True) + "\n\n" + body
     await _send(bot, cfg, target, text)
 
 

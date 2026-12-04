@@ -39,6 +39,7 @@ KINDS: dict[str, tuple[str, str]] = {
     "text": ("✉️", "Текст"),
     "photo": ("🖼", "Фото"),
     "video": ("🎬", "Видео"),
+    "animation": ("🎞", "Анимация"),
     "sticker": ("🎭", "Стикер"),
     "voice": ("🎤", "Голосовое"),
     "video_note": ("⭕️", "Кружок"),

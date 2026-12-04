@@ -24,6 +24,7 @@ from db import Database
 from notifications import NotifyTarget, notify_captured_media, notify_connected, notify_deleted, notify_edited
 
 logger = logging.getLogger(__name__)
+MAX_BOT_API_DOWNLOAD = 20 * 1024 * 1024
 
 router = Router(name="business")
 
@@ -167,6 +168,12 @@ def _media_info(message: Message) -> dict[str, Any]:
         return _meta("sticker", message.sticker, emoji=message.sticker.emoji, ext=".webp")
     if message.photo:
         return _meta("photo", message.photo[-1], ext=".jpg")
+    if message.animation is not None:
+        animation = message.animation
+        return _meta(
+            "animation", animation, name=animation.file_name,
+            ext=_suffix(animation.file_name, ".mp4"),
+        )
     if message.video is not None:
         video = message.video
         return _meta("video", video, name=video.file_name, ext=_suffix(video.file_name, ".mp4"))
@@ -190,6 +197,16 @@ def _media_info(message: Message) -> dict[str, Any]:
 async def _download_media(bot: Bot, message: Message, info: dict[str, Any]) -> str | None:
     """Скачивает файл в MEDIA_DIR (только при DOWNLOAD_MEDIA=1)."""
     if _cfg is None or not info.get("file_id"):
+        return None
+    file_size = info.get("file_size")
+    if file_size is not None and file_size > MAX_BOT_API_DOWNLOAD:
+        logger.warning(
+            "Медиа %s/%s не скачано: %s байт, лимит Bot API — %s байт",
+            message.chat.id,
+            message.message_id,
+            file_size,
+            MAX_BOT_API_DOWNLOAD,
+        )
         return None
     try:
         file = await bot.get_file(info["file_id"])
